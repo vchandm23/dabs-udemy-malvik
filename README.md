@@ -1,0 +1,132 @@
+# Databricks CLI Setup and Compute Deployment (Windows PowerShell)
+
+A practical guide for installing or upgrading the Databricks CLI, configuring the `DEFAULT` profile with a personal access token (PAT), and creating a single-node Azure Databricks compute cluster from JSON.
+
+**Environment:** Windows, PowerShell in VS Code  
+**Workspace:** `https://adb-87026185728732.12.azuredatabricks.net/`  
+**Profile:** `DEFAULT`
+
+> **Security:** Never paste your PAT into this README, terminal command history, or GitHub. Enter it only at the interactive prompt. Keep `%USERPROFILE%\.databrickscfg` private.
+
+## 1. Install Databricks CLI with WinGet
+
+Run in PowerShell:
+
+```powershell
+winget install --id Databricks.DatabricksCLI --exact
+```
+
+Restart the VS Code terminal, then verify:
+
+```powershell
+databricks --version
+```
+
+## 2. Upgrade Databricks CLI with WinGet
+
+```powershell
+winget upgrade --id Databricks.DatabricksCLI --exact
+```
+
+Verify the active executable and version:
+
+```powershell
+databricks --version
+Get-Command databricks | Select-Object Source
+```
+
+If WinGet cannot find the existing installation, check whether the CLI was installed through another package manager before installing a second copy.
+
+## 3. Configure the `DEFAULT` profile using a PAT
+
+Create a Databricks PAT in the target workspace (if PAT authentication is enabled), then run:
+
+```powershell
+databricks configure --host https://adb-87026185728732.12.azuredatabricks.net/ --profile DEFAULT
+```
+
+When prompted for **Personal access token**, paste the token. It should not be echoed on screen.
+
+Verify:
+
+```powershell
+databricks auth profiles
+databricks auth describe --profile DEFAULT
+```
+
+The `DEFAULT` profile should show `Valid = YES` in the profile listing. Credentials are normally stored in `$HOME\.databrickscfg` on Windows. Do not commit this file.
+
+### Screenshot: PAT profile configuration
+
+The screenshot below is embedded directly in this Markdown file so that no separate image file is required.
+
+![VS Code PowerShell showing Databricks CLI profile configuration and masked personal access token](data:image/png;base64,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)
+
+## 4. Create the compute configuration JSON
+
+Create a file named `create-compute.json` containing:
+
+```json
+{
+  "data_security_mode": "DATA_SECURITY_MODE_AUTO",
+  "single_user_name": "chandra.vasudevan@fujitsu.com",
+  "cluster_name": "csv-pc-dbxcli",
+  "policy_id": "00148D80E50C863C",
+  "kind": "CLASSIC_PREVIEW",
+  "spark_version": "19.x-scala2.13",
+  "node_type_id": "Standard_D4ds_v5",
+  "use_ml_runtime": true,
+  "is_single_node": true,
+  "num_workers": 0
+}
+```
+
+**Notes:**
+- `num_workers: 0` is required for this single-node cluster configuration.
+- The cluster policy, runtime version, node type, access mode, and ML runtime selection must be supported by the target workspace. A standard `spark_version` is not converted into an ML runtime simply by setting `use_ml_runtime: true`.
+- For a Git repository, it is better to keep `create-compute.json` in the project root or a `config/` directory, not under `.venv/`, because `.venv/` is normally Git-ignored.
+
+## 5. Deploy the compute using Databricks CLI
+
+This is the **exact working command** using the file path from the original setup:
+
+```powershell
+databricks clusters create --json '@C:\Users\VasudevanC\OneDrive - FUJITSU\Documents\00Projects\personal_repo\github\dabs-udemy-malvik\.venv\create-compute.json' --profile DEFAULT
+```
+
+**Important:** The `@` prefix tells the CLI to load JSON from a file. The surrounding single quotes preserve the spaces in the Windows path.
+
+If you move `create-compute.json` to your project root, run this simpler command from that folder:
+
+```powershell
+databricks clusters create --json '@create-compute.json' --profile DEFAULT
+```
+
+Check the file exists before running:
+
+```powershell
+Test-Path '.\create-compute.json'
+```
+
+To list clusters after creation:
+
+```powershell
+databricks clusters list --profile DEFAULT
+```
+
+> **Cost:** Creating a cluster can incur Databricks and Azure compute charges. Terminate it when it is not needed, subject to your workspace's policies.
+
+## Troubleshooting
+
+| Error | What to check |
+| --- | --- |
+| `Exactly 1 of virtual_cluster_size, num_workers or autoscale must be specified` | Include `"num_workers": 0` in the JSON and pass the file using `--json '@...'`. |
+| `The system cannot find the file specified` | Check the path with `Test-Path` and ensure the file really exists. |
+| `invalid character 'C' looking for beginning of value` | Add `@` before the file path in `--json`. |
+| Profile shows `Valid = NO` | Check the workspace host, PAT validity, permissions, and profile configuration. |
+
+## References
+
+- [Install or update Databricks CLI (Azure Databricks)](https://learn.microsoft.com/en-us/azure/databricks/dev-tools/cli/install)
+- [Databricks CLI `configure` command](https://learn.microsoft.com/en-us/azure/databricks/dev-tools/cli/reference/configure-commands)
+- [Databricks CLI configuration profiles](https://docs.databricks.com/aws/en/dev-tools/cli/profiles)
